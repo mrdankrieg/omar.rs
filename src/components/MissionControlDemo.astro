@@ -12,35 +12,37 @@ const cues = [
     t("Build", "创建"),
   ],
   [
-    2.07,
+    2.4,
     t(
-      "OMAR shows how the agents will work together.",
-      "OMAR 展示智能体如何协作。",
+      "OMAR proposes how the agents will work together.",
+      "OMAR 提出智能体的协作方案。",
     ),
   ],
-  [4.29, t("Review the team.", "查看团队流程图。")],
-  [5.36, t("Confirm to run.", "确认后开始运行。"), t("Run", "运行")],
-  [6.5, t("Track each task live.", "实时查看每项任务的进度。")],
   [
-    8,
+    5.36,
+    t("Follow the first agent as it works.", "实时查看第一个智能体的进度。"),
+    t("Run", "运行"),
+  ],
+  [
+    7.4,
     t(
-      "OMAR passes results between agents.",
-      "OMAR 自动将结果传给下一个智能体。",
+      "OMAR passes the result to the next agent for review.",
+      "OMAR 将结果交给下一个智能体审查。",
     ),
   ],
   [
     10,
     t(
-      "Double-click an agent for its terminal.",
-      "双击智能体，打开它的实时终端。",
+      "The trace shows which agent ran each step.",
+      "执行记录显示每一步由哪个智能体执行。",
     ),
     t("Inspect", "检查"),
   ],
   [
-    12,
+    12.5,
     t(
-      "Select a trace step to see its inputs and duration.",
-      "选择执行记录中的步骤，查看输入和耗时。",
+      "Select a step to check its status and duration.",
+      "选择步骤，查看状态和耗时。",
     ),
   ],
 ] as const;
@@ -80,8 +82,8 @@ const vtt =
       <p>
         {
           t(
-            "Build a team in chat, approve the workflow, and follow each agent’s progress live. Open the run trace to see what happened at each step.",
-            "通过对话组建团队，确认工作流后实时查看每个智能体的进度。打开执行记录，了解每一步发生了什么。",
+            "Build a team in chat and follow the work as it moves between agents. Open the run trace to see who did what and how long each step took.",
+            "通过对话组建团队，实时查看任务在智能体之间的交接。打开执行记录，了解每一步由谁执行、耗时多久。",
           )
         }
       </p>
@@ -108,8 +110,8 @@ const vtt =
           playsinline
           controls
           preload="none"
-          poster={media + ".jpg"}
-          src={media + ".mp4?v=" + duration}
+          poster={media + ".jpg?v=c48f879-1"}
+          src={media + ".mp4?v=c48f879-2"}
           aria-label={t(
             "Building, running, and inspecting an agent team in Mission Control",
             "在 Mission Control 中创建、运行并检查智能体团队",
@@ -133,19 +135,8 @@ const vtt =
           }
         </div>
       </div>
-      <figcaption>
-        <span
-          >{
-            t(
-              `OMAR 0.4.2 · ${duration}-second edit`,
-              `OMAR 0.4.2 · ${duration} 秒剪辑`,
-            )
-          }</span
-        >
-        <details id="video-transcript">
-          <summary>{t("Read walkthrough", "查看文字说明")}</summary>
-          <ol>{cues.map(([, caption]) => <li>{caption}</li>)}</ol>
-        </details>
+      <figcaption id="video-transcript" class="visually-hidden">
+        {cues.map(([, caption]) => caption).join(" ")}
       </figcaption>
     </figure>
   </div>

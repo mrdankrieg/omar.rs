@@ -13,10 +13,11 @@ const zh = lang === "zh";
 const t = (en: string, cn: string) => (zh ? cn : en);
 const base = import.meta.env.BASE_URL;
 const home = zh ? base + "zh/" : base;
+const discord = "https://discord.gg/X76PSzmfWr";
 const start = t("Get Started", "快速开始");
 const description = t(
-  "Bring your coding agents into one workflow. OMAR schedules tasks, passes results between agents, and enforces the rules you set.",
-  "让不同的编程智能体在同一个工作流中协作。OMAR 按照你设定的规则安排任务，并在智能体之间传递结果。",
+  "Bring your agents into one workflow. System-level determinism keeps handoffs predictable. Formal verification checks which rules hold across every run.",
+  "让智能体在同一个工作流中协作。系统级确定性让任务交接可预测。形式化验证可以检查哪些规则在每次运行中都成立。",
 );
 const agents = [
   ["Claude Code", "landing/claude-code.png"],
@@ -69,7 +70,7 @@ const faq = [
     ),
   ],
   [
-    t("Which coding agents can I use?", "支持哪些编程智能体？"),
+    t("Which agent backends can I use?", "支持哪些智能体后端？"),
     t(
       "Mix Claude Code, Codex, OpenCode, Antigravity and Pi in one team. For Grok Build (formerly Cursor), OMAR’s `cursor` backend requires a compatible Cursor CLI. The standalone `grok` command can’t replace it.",
       "同一个团队可以使用 Claude Code、Codex、OpenCode、Antigravity 和 Pi。Grok Build 原名 Cursor。OMAR 的 `cursor` 后端需要兼容的 Cursor CLI，不能直接使用独立的 `grok` 命令。",
@@ -103,7 +104,7 @@ const faq = [
  `}
     ></style>
     <title>
-      {t("OMAR · Open-Source Multi-Agent Runtime", "OMAR · 开源多智能体运行时")}
+      {t("OMAR · Open Multi-Agent Runtime", "OMAR · 开放式多智能体运行时")}
     </title>
   </head>
   <body>
@@ -118,11 +119,7 @@ const faq = [
             <a href="#coordination">{t("How It Works", "工作原理")}</a>
             <a href={home + "docs/"}>{t("Docs", "文档")}</a>
             <a href={home + "blog/"}>{t("Blog", "博客")}</a>
-            <a
-              class="nav-icon-link"
-              href="https://discord.gg/X76PSzmfWr"
-              aria-label="Discord"
-            >
+            <a class="nav-icon-link" href={discord} aria-label="Discord">
               <img alt="" src={base + "landing/discord.png"} />
             </a>
             <a
@@ -172,7 +169,7 @@ const faq = [
             <a href="#coordination">{t("How It Works", "工作原理")}</a>
             <a href={home + "docs/"}>{t("Docs", "文档")}</a>
             <a href={home + "blog/"}>{t("Blog", "博客")}</a>
-            <a href="https://discord.gg/X76PSzmfWr"> Discord </a>
+            <a href={discord}> Discord </a>
             <a href="https://github.com/omar-os/omar">GitHub</a>
           </nav>
         </div>
@@ -185,7 +182,15 @@ const faq = [
           <div class="container hero-grid">
             <div class="hero-copy">
               <h1>
-                {t("Open-Source Multi-Agent", "开源多智能体")}
+                {
+                  zh ? (
+                    "开放式多智能体"
+                  ) : (
+                    <>
+                      Open <span class="agent-name">Multi-Agent</span>
+                    </>
+                  )
+                }
                 <span>{t("Runtime", "运行时")}</span>
               </h1>
               <p class="hero-text">{description}</p>
@@ -199,14 +204,6 @@ const faq = [
                   >GitHub<span aria-hidden="true">↗</span></a
                 >
               </div>
-              <p class="benefits">
-                <a href="#coordination"
-                  >{t("Predictable Execution", "可预测的执行顺序")}</a
-                ><span aria-hidden="true">·</span>
-                <a href="#verification"
-                  >{t("Workflow Guarantees", "工作流保障")}</a
-                >
-              </p>
             </div>
             <div class="diagram-panel hero-diagram">
               <div class="panel-top">
@@ -325,7 +322,7 @@ const faq = [
           <div class="container supported">
             <div class="supported-agents">
               <span class="technical"
-                >{t("Supported Coding Agents", "支持的编程智能体")}</span
+                >{t("Supported Agent Backends", "支持的智能体后端")}</span
               >
               <div class="agent-logos">
                 {
@@ -418,18 +415,14 @@ const faq = [
             ><img alt="OMAR" src={base + "landing/omar-logo.png"} /></a
           >
           <p>
-            {
-              t(
-                "Open-source runtime for coding agents.",
-                "面向编程智能体的开源运行时。",
-              )
-            }
+            {t("Open Multi-Agent Runtime", "开放式多智能体运行时")}
           </p>
         </div>
         <nav aria-label={t("Footer navigation", "页脚导航")}>
           <a href={home + "docs/"}>{t("Docs", "文档")}</a><a
             href="https://github.com/omar-os/omar">GitHub</a
           ><a href={home + "blog/"}>{t("Blog", "博客")}</a>
+          <a href={discord}>{t("Join Our Discord", "加入我们的 Discord")}</a>
         </nav>
         <p class="license">BSD 3-Clause License<br />© OMAR</p>
       </div>

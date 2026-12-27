@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const source = process.argv[2];
-if (!source) throw new Error("Supply the checkout capture directory.");
+if (!source) throw new Error("Supply the Mission Control capture directory.");
 const target = fileURLToPath(
   new URL("../public/landing/mission-control", import.meta.url),
 );
@@ -16,7 +16,7 @@ const dissolve = 0.3;
 
 // Work in seconds on a 30 fps timeline. Hold short recordings on their last
 // frame, so shortening a wait never requires zooming or replaying a click.
-function capture(file, start, length, framing, speed = 1) {
+function capture(file, start, length, framing = "null", speed = 1) {
   const i = inputs.length;
   inputs.push([
     "-ss",
@@ -24,7 +24,7 @@ function capture(file, start, length, framing, speed = 1) {
     "-t",
     String(length * speed),
     "-i",
-    join(source, file + ".mp4"),
+    join(source, file),
   ]);
   filters.push(
     `[${i}:v]setpts=(PTS-STARTPTS)/${speed},fps=30,${framing},setsar=1,tpad=stop_mode=clone:stop_duration=${length},trim=duration=${length}[raw${i}]`,
@@ -32,40 +32,39 @@ function capture(file, start, length, framing, speed = 1) {
   return `[raw${i}]`;
 }
 
-// Keep the original sent message and actual OMAR response at equal scale.
-// Omit the intervening repository setup and JSON in the chat.
-const request = capture("window/reply", 3, 3.6, "crop=500:104:300:118");
-const response = capture("window/proposal", 6.9, 3.6, "crop=500:124:300:340");
-filters.push(`${response}fade=in:st=0.35:d=0.3:color=0x100f14[answer]`);
-filters.push(`${request}[answer]vstack,pad=600:270:50:20:color=0x100f14[chat]`);
+// Hold each trace selection long enough to read.
+function still(file, length, framing) {
+  const i = inputs.length;
+  inputs.push(["-framerate", "30", "-i", join(source, file)]);
+  filters.push(
+    `[${i}:v]${framing},tpad=stop_mode=clone:stop_duration=${length},trim=duration=${length}[raw${i}]`,
+  );
+  return `[raw${i}]`;
+}
 
-// The running toolbar is eight pixels shorter. Compensate for it so the
-// two nodes stay in the same positions throughout approval and execution.
-const ready = "crop=1104:496:312:146";
-const running = "crop=1104:496:312:138";
+// Keep the camera locked on the same two tasks from start to completion.
+// Only the status changes. The dialog and terminal never enter the edit.
+const app = "mission-control.webm";
+const topology = "crop=1112:500:310:270";
+const trace = "crop=2224:1000:620:100";
 const shots = [
-  [0, capture("01-type-request", 0, 2.9, "crop=600:270:564:302", 1.3)],
-  [2.6, "[chat]"],
-  [5.9, capture("06-team", 0, 1.9, ready)],
-  [7.5, capture("09-confirm", 0, 1.5, ready, 0.4)],
-  [8.7, capture("10-start", 0.5, 1.5, running)],
-  [9.9, capture("11-handoff", 1.6, 2.6, running)],
-  [12.2, capture("window/handoff", 28.6, 2.1, running)],
-  [
-    14,
-    capture("17-author-session", 11.7, 3.0, "pad=964:434:0:12:color=0x0c090c"),
-  ],
-  // Show the trace list and detail pane together. The selection moves from
-  // the author to the reviewer in the original recording.
-  [16.7, capture("window/inspect-step", 2.6, 4.3, "crop=1136:510:304:0")],
+  [0, capture(app, 0.64, 3.1, "crop=800:360:466:260", 1.24)],
+  // Full-frame chat capture with the response streaming below the sent prompt.
+  [2.8, capture("reply.mkv", 0, 4.7)],
+  [7.2, capture(app, 16.05, 3.3, topology)],
+  [10.2, capture(app, 29.6, 2.8, topology)],
+  [12.7, capture(app, 45.1, 1.3, topology)],
+  [13.7, still("step-0.png", 3.8, trace)],
+  // Switch the selected trace row without overlapping the two event titles.
+  [17.5 - 1 / 30, still("step-1.png", 3.5 + 1 / 30, trace), 1 / 30],
 ];
-shots.forEach(([offset, clip], i) => {
+shots.forEach(([offset, clip, transition = dissolve], i) => {
   filters.push(
     `${clip}scale=1440:648:flags=lanczos,setsar=1,format=yuv444p,settb=AVTB[shot${i}]`,
   );
   if (i)
     filters.push(
-      `[${i === 1 ? "shot0" : "edit" + (i - 1)}][shot${i}]xfade=transition=fade:duration=${dissolve}:offset=${offset}[edit${i}]`,
+      `[${i === 1 ? "shot0" : "edit" + (i - 1)}][shot${i}]xfade=transition=fade:duration=${transition}:offset=${offset}[edit${i}]`,
     );
 });
 // Retime the assembled edit once, keeping all 630 frames and the original cuts.
@@ -97,7 +96,7 @@ encode(
 );
 encode(
   "-ss",
-  String(2.5 / playbackSpeed),
+  String(2.7 / playbackSpeed),
   "-i",
   target + ".mp4",
   "-frames:v",

@@ -2,49 +2,28 @@
 // selection, stop at the handoff described by the caption.
 const scenes = [
   {
-    start: 800,
-    time: 3000,
-    end: 4000,
-    teams: "coordinator",
-    nodes: "plan dispatch",
-    edges: "plan dispatch tasks scatter-a scatter-b",
-    view: "22 115 415 438",
+    start: 0,
+    time: 3560,
+    end: 7400,
+    edges: ["scatter-a", "scatter-b", "gather-a", "gather-b"],
+    view: "294 102 677 486",
+    focus: 0.49,
   },
   {
-    start: 4000,
-    time: 6500,
-    end: 7000,
-    teams: "research builder",
-    nodes: "research build",
-    edges: "scatter-a scatter-b research-in build-in research-out gather-a",
-    view: "401 106 449 448",
-  },
-  {
-    start: 7000,
-    time: 8500,
-    end: 10500,
-    teams: "release",
-    nodes: "gather",
-    edges: "gather-a gather-b evidence patch ready review",
-    view: "790 104 493 454",
-  },
-  {
-    start: 10500,
+    start: 7400,
     time: 11200,
     end: 12400,
-    teams: "release coordinator",
-    nodes: "review",
-    edges: "feedback-out feedback revise",
-    view: "838 89 456 500",
+    edges: ["tick", "feedback"],
+    view: "12 104 444 486",
+    focus: 0.16,
   },
   {
-    start: 18000,
-    time: 20200,
+    start: 12400,
+    time: 16200,
     end: 21800,
-    teams: "release",
-    nodes: "review publish",
-    edges: "approved publish result",
-    view: "862 95 430 465",
+    edges: [],
+    view: "411 104 440 486",
+    focus: 0.53,
   },
 ];
 
@@ -59,7 +38,7 @@ const svg = graph.querySelector("svg")!;
 const fullView = svg.getAttribute("viewBox")!;
 const steps = [...section.querySelectorAll<HTMLButtonElement>("[data-step]")];
 const descriptions = section.querySelectorAll<HTMLElement>(".step-copy");
-const compact = matchMedia("(max-width: 720px) and (min-height: 520px)");
+const compact = matchMedia("(max-width: 767px) and (min-height: 520px)");
 const reduced = matchMedia("(prefers-reduced-motion: reduce)");
 const zh = document.documentElement.lang === "zh";
 let current = -1;
@@ -78,7 +57,7 @@ document
       enlarged.dispatchEvent(new Event("topology-playback"));
       dialog.showModal();
       const viewport = dialog.querySelector<HTMLElement>(".graph-scroll")!;
-      const focus = fromGuide ? [0.16, 0.49, 0.82, 0.77, 0.84][current] : 0;
+      const focus = fromGuide ? scenes[Math.max(0, current)].focus : 0;
       viewport.scrollLeft =
         viewport.scrollWidth * focus - viewport.clientWidth / 2;
     });
@@ -129,20 +108,9 @@ function show(index: number, fraction?: number) {
   graph.dataset.scene = String(index);
   seek(time);
   svg.setAttribute("viewBox", compact.matches ? scene.view : fullView);
-  graph
-    .querySelectorAll<SVGElement>("[data-team],[data-reaction],[data-edge]")
-    .forEach((el) => {
-      const { team, reaction, edge } = el.dataset;
-      const selected = team
-        ? scene.teams
-        : reaction
-          ? scene.nodes
-          : scene.edges;
-      el.classList.toggle(
-        "focus",
-        selected.split(" ").includes((team ?? reaction ?? edge)!),
-      );
-    });
+  graph.querySelectorAll<SVGElement>("[data-edge]").forEach((edge) => {
+    edge.classList.toggle("focus", scene.edges.includes(edge.dataset.edge!));
+  });
 }
 const clamp = (value: number) => Math.max(0, Math.min(1, value));
 // The extra height is the native scroll range. Short windows and reduced
@@ -232,8 +200,10 @@ steps.forEach((step, index) =>
         top: scrollY + offset + (distance * (index + fraction)) / steps.length,
         behavior: "instant",
       });
+      update();
+    } else {
+      show(index);
     }
-    show(index);
   }),
 );
 let queued = false;
@@ -246,7 +216,11 @@ function schedule() {
   });
 }
 function resize() {
-  current = -1;
+  if (current >= 0)
+    svg.setAttribute(
+      "viewBox",
+      compact.matches ? scenes[current].view : fullView,
+    );
   schedule();
 }
 window.addEventListener("scroll", schedule, { passive: true });

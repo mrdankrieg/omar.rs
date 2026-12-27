@@ -471,6 +471,18 @@ const actions = [
         </g>
       ))
     }
+    {
+      guided && (
+        <rect
+          class="time-emphasis delay-emphasis"
+          x="580"
+          y="551"
+          width="160"
+          height="34"
+          rx="8"
+        />
+      )
+    }
     <text x="660" y="572" text-anchor="middle" class="delay-label"
       >{text("after 250 ms", "250 毫秒后")}</text
     >
@@ -481,6 +493,18 @@ const actions = [
       >{text("gather", "汇聚")}</text
     >
     <g class="timer" transform="translate(100 200)" data-timer>
+      {
+        guided && (
+          <rect
+            class="time-emphasis"
+            x="-26"
+            y="-29"
+            width="177"
+            height="55"
+            rx="10"
+          />
+        )
+      }
       <circle r="17" class="timer-face"></circle><g data-hand
         ><path d="M0 0V-10" class="timer-hand"></path></g
       ><path d="M0 0H6" class="timer-hand short"></path><circle

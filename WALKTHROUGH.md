@@ -1,6 +1,8 @@
 # Refresh the Mission Control walkthrough
 
-The landing page plays an edited recording of the OMAR 0.4.2 checkout demo. The terminal shot revisits the author during the same run. The last shot shows the selection changing between two steps in the run trace. The language and workflow checks sections use a separate [ReviewFlow program](public/landing/review-flow.omar) and its [recorded Lean results](https://github.com/omar-os/omar/blob/65463561abffa4d24a06132e5d886646320f8e34/web/tests/fixtures/review-flow-properties.json).
+The 15-second demo shows [Mission Control at c48f879](https://github.com/omar-os/omar/tree/c48f879f444192c633d33b5b4d16eb7f59e11e08/web), captured from the main branch after v0.5.0. A local replay adapter supplies the saved checkout program, conversation and trace from the original session. No new agents were launched for this recording. The assistant avatar uses the [OMAR mark](public/omar-favicon.png) in place of the default initial.
+
+The language and workflow checks sections use a separate [ReviewFlow program](public/landing/review-flow.omar). The first two diagrams show the feedback requirement and the reviewer’s exclusive permission to send feedback. The third uses a question mark between Draft and Review to ask whether every draft reaches review, even when a run stops early. The [recorded results](https://github.com/omar-os/omar/blob/c48f879f444192c633d33b5b4d16eb7f59e11e08/web/tests/fixtures/review-flow-properties.json) list the third property as unproven and give no component references for it.
 
 ## Capture a new run
 
@@ -9,7 +11,7 @@ Record a clean Mission Control window in a disposable session. Use the same run 
 1. Ask “Build two coding agents to fix shipping at checkout. One writes the patch. One reviews it.”
 2. Supply the example “A $52 cart with a $2.01 discount should pay $5 shipping. Free shipping starts at $50 after discounts.” The example Python function in `checkout.py` is below.
 3. Configure two Codex roles. Have the author repair only this function. Run the six checkout checks on its candidate before handing it to the reviewer. Ask the reviewer to compare discounts of $2.01 and $2.00 on the same $52 cart.
-4. Inspect the generated program and its diagram. Confirm the deployment in the recording session. Double-click the author while it is running. Return to the diagram and follow the handoff. In Traces, select the author and then the reviewer. Keep the steps, elapsed times, and inputs visible together.
+4. Keep the graph in the same position throughout the run. Capture the first task working, the handoff to the reviewer and the completed state. Omit the deployment dialog and terminal from the edit. In the run trace, select each step and open Attributes. Keep the event list, durations and selected step visible.
 5. Confirm that the run actually passed the six checks and the reviewer reported the two expected charges. Keep captions focused on what visitors can do in Mission Control. The checkout details belong in the recording only.
 
 ```python
@@ -30,13 +32,17 @@ def handle(cart):
 
 ## Assemble the clips
 
-The script assembles a 21-second edit and exports it at 1.4× speed. The 15-second video keeps all 630 frames. The times below refer to the exported video. Use the original 1440 × 900 application recordings and the 964 × 410 terminal recording. The older launch master already contains camera movements. Using that as input would reintroduce the repeated zooms.
+The script assembles a 21-second edit and exports all 630 frames at 1.4× speed. Keep the following files in a private folder, captured in a 1440 × 900 viewport with a separate full-width chat clip. Use the OMAR mark for the assistant avatar during capture.
 
-| Chapter | Start | Original clips in the checkout directory | Visible action |
-| --- | ---: | --- | --- |
-| Build | 0 s | `01-type-request.mp4`, `window/reply.mp4`, `window/proposal.mp4`, `06-team.mp4` | Type the prompt. Pair the sent request with OMAR’s actual proposal, omitting repository setup. Show the generated workflow. |
-| Run | 5.36 s | `09-confirm.mp4`, `10-start.mp4`, `11-handoff.mp4`, `window/handoff.mp4` | Confirm the run. Hold the graph steady as the author and reviewer finish. |
-| Inspect | 10 s | `17-author-session.mp4`, `window/inspect-step.mp4` | Open the author’s terminal, then show the run trace at 12 seconds. Switch from the author to the reviewer in the same view. |
+- `mission-control.webm` contains the prompt and fixed workflow view at 1× resolution.
+- `reply.mkv` is a 1320 × 594 lossless clip with 141 frames at 30 fps. The replay animates the saved reply in the Mission Control chat. Use one background across the frame. Show the sent prompt first, fade in the OMAR mark, then reveal the response with a cursor. Reserve the full text layout so words stay in place, and hold the complete reply before Run.
+- `step-0.png` and `step-1.png` show the two trace selections at 2× resolution. Keep the scroll position and tab identical in both frames.
+
+| Chapter | Start | Visible action |
+| --- | ---: | --- |
+| Build | 0 s | Type the prompt, then show OMAR generating its reply. |
+| Run | 5.36 s | Show the two tasks changing state on one stationary graph with the triangular action marker. |
+| Inspect | 10 s | Show the author’s trace entry and switch to the reviewer’s at 12.5 s. |
 
 Run the following command from the website root with Node and FFmpeg installed. Keep the raw captures outside `public`.
 
@@ -44,4 +50,4 @@ Run the following command from the website root with Node and FFmpeg installed. 
 node scripts/prepare-walkthrough.mjs /path/to/footage/checkout
 ```
 
-The script writes the MP4 and poster. For new recordings, adjust the source time ranges and fixed crops in [the editing script](scripts/prepare-walkthrough.mjs). Check that the graph nodes stay aligned and all controls and messages remain legible. Update the duration, captions, chapters and product version in [MissionControlDemo.astro](src/components/MissionControlDemo.astro). Verify both languages, manual chapter jumps, fullscreen captions, the transcript and reduced motion playback.
+The script writes the MP4 and poster. For new recordings, adjust the source time ranges and fixed crops in [the editing script](scripts/prepare-walkthrough.mjs). Check that the graph nodes stay aligned and all controls and messages remain legible. Update the duration, captions, chapters and media URL version in [MissionControlDemo.astro](src/components/MissionControlDemo.astro). Verify both languages, manual chapter jumps, fullscreen captions, the transcript and reduced motion playback.

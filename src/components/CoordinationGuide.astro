@@ -7,43 +7,27 @@ interface Props {
 const { t, lang } = Astro.props;
 const steps = [
   [
-    t("Dispatch", "分发"),
-    t("Assign the Work", "分配任务"),
+    t("Programmable Data Flow", "可编程数据流"),
+    t("Define Where Results Go", "定义结果的去向"),
     t(
-      "The coordinator breaks a request into tasks. Your workflow determines which agent receives each one.",
-      "协调智能体把请求拆分为任务。工作流决定每项任务交给哪个智能体。",
+      "You decide which agents receive each result. OMAR follows the connections you define between outputs and inputs.",
+      "你决定由哪些智能体接收每一项结果。OMAR 按照你在输出和输入之间定义的连接来传递结果。",
     ),
   ],
   [
-    t("Parallel Work", "并行"),
-    t("Run Independent Tasks in Parallel", "并行执行独立任务"),
+    t("Deterministic Scheduling", "确定性调度"),
+    t("Schedule Work in Logical Time", "按逻辑时间调度任务"),
     t(
-      "Agents can work at the same time when neither needs the other’s results. The workflow waits only where one task depends on another.",
-      "如果两个智能体不需要等待对方的结果，就可以同时工作。只有存在依赖关系的步骤才需要等待。",
+      "OMAR uses a shared workflow clock to schedule events. Here, the timer ticks every 24 seconds and feedback returns after 250 milliseconds of logical time.",
+      "OMAR 使用工作流的共享时钟调度事件。在这个例子中，计时器每 24 秒触发一次，反馈在 250 毫秒后返回。两者都按逻辑时间计算。",
     ),
   ],
   [
-    t("Contracts", "契约"),
-    t("Wait for Required Results", "等待所需结果"),
+    t("Multi-Backend Teams", "多后端团队"),
+    t("Choose the Right Agent for Each Task", "为每项任务选择合适的智能体"),
     t(
-      "You choose what each task must deliver. OMAR starts the next step once all its required inputs arrive.",
-      "你指定每项任务必须交付的结果。OMAR 收齐下一步所需的全部输入后，才会启动该步骤。",
-    ),
-  ],
-  [
-    t("Logical Time", "逻辑时间"),
-    t("Schedule the Next Round", "安排下一轮工作"),
-    t(
-      "When a reviewer requests changes, OMAR schedules the next round on the workflow’s timeline. The actual wait can vary.",
-      "审查智能体要求修改时，OMAR 会按照工作流的时间线安排下一轮工作。实际等待时间可能不同。",
-    ),
-  ],
-  [
-    t("Release", "发布"),
-    t("Require Approval Before Release", "只有通过审查才能发布"),
-    t(
-      "Make approval a required step. OMAR holds the release until the reviewer approves the work.",
-      "将审批设为必要步骤后，OMAR 会等待审查通过，再启动发布。",
+      "Use different agent backends in one workflow. Here, Codex handles research while Grok Build implements the change.",
+      "一个工作流可以使用多种智能体后端。在这个例子中，Codex 负责调研，Grok Build 负责实现改动。",
     ),
   ],
 ];
@@ -97,7 +81,7 @@ const steps = [
         ))
       }
       <details class="guide-text">
-        <summary>{t("Read all five steps", "阅读全部五个步骤")}</summary>
+        <summary>{t("Read all three steps", "阅读全部三个步骤")}</summary>
         <ol>
           {
             steps.map(([, title, detail]) => (
