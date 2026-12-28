@@ -1,0 +1,423 @@
+---
+import { readFileSync } from "node:fs";
+import ReviewDiagram from "./ReviewDiagram.astro";
+
+interface Props {
+  t: (en: string, cn: string) => string;
+}
+const { t } = Astro.props;
+const repo =
+  "https://github.com/omar-os/omar/blob/65463561abffa4d24a06132e5d886646320f8e34/";
+const source = readFileSync("public/landing/review-flow.omar", "utf8")
+  .trimEnd()
+  .split(/\r?\n/);
+const tasks = [
+  {
+    line: 9,
+    agent: "planner",
+    input: "request",
+    output: "plan",
+    title: t("Draft", "起草"),
+  },
+  {
+    line: 16,
+    agent: "reviewer",
+    input: "plan",
+    output: "critique",
+    title: t("Review", "审查"),
+  },
+  {
+    line: 23,
+    agent: "planner",
+    input: "critique",
+    output: "result",
+    title: t("Finalize", "定稿"),
+  },
+];
+// Start with the handoff that shows both an incoming and outgoing message.
+const initialTask = 1;
+// Each output supplies the following task’s input.
+const messages = [
+  t("A request from the user", "用户的请求"),
+  t("A draft from the planner", "规划智能体起草的方案"),
+  t("Feedback from the reviewer", "审查智能体提出的反馈"),
+  t("The revised plan", "修改后的方案"),
+];
+// The third property asks whether review always happens. Its proof status
+// says nothing about the outcome of an individual run.
+const checks = [
+  {
+    diagram: "required",
+    rule: t("A final answer requires review.", "必须先收到评审意见才能定稿。"),
+    verified: true,
+    description: t(
+      "Finalize needs feedback from the reviewer before it can send the final answer.",
+      "定稿任务需要收到审查智能体的评审意见才能发出最终答复。",
+    ),
+  },
+  {
+    diagram: "sender",
+    rule: t(
+      "Only the reviewer can send feedback.",
+      "只有审查智能体能提供所需的评审意见。",
+    ),
+    verified: true,
+    description: t(
+      "The reviewer can send feedback. The planner cannot.",
+      "审查智能体可以发送评审意见，规划智能体不能发送。",
+    ),
+  },
+  {
+    diagram: "review-coverage",
+    rule: t("Does every draft get reviewed?", "每份草稿都会经过审查吗？"),
+    verified: false,
+    description: t(
+      "OMAR has not proven that every draft reaches Review, including when a run stops early.",
+      "OMAR 尚未证明每份草稿都会进入审查步骤，包括运行提前结束的情况。",
+    ),
+  },
+];
+---
+
+<section
+  class="below-section feature"
+  id="language"
+  aria-labelledby="language-title"
+>
+  <div class="container feature-layout">
+    <div class="below-heading">
+      <p class="below-eyebrow">{t("Workflow Code", "工作流代码")}</p>
+      <h2 id="language-title">
+        {
+          t(
+            "The OMAR Language Turns Separate Tasks into Coordinated Workflows",
+            "OMAR 语言将独立任务编排成协同工作流",
+          )
+        }
+      </h2>
+      <p>
+        {
+          t(
+            "Select a task in the diagram to jump to its code. See what starts the task, which agent runs it and where the result goes.",
+            "选择图中的任务即可跳转到相应代码，查看任务如何触发、由谁执行，以及结果会发送到哪里。",
+          )
+        }
+      </p>
+    </div>
+    <div class="program">
+      <div class="editor">
+        <div class="editor-head">
+          <span class="panel-name">
+            <svg
+              aria-hidden="true"
+              width="18"
+              height="18"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"></path>
+            </svg>
+            ReviewFlow.omar</span
+          >
+          <span
+            >{t("Line", "行号")}
+            <span data-line-number>{tasks[initialTask].line}</span> / {
+              source.length
+            }</span
+          >
+        </div>
+        <div
+          id="review-source"
+          class="source-lines"
+          role="region"
+          tabindex="0"
+          aria-label={t("Complete ReviewFlow source", "ReviewFlow 完整源码")}
+        >
+          {
+            source.map((text, i) => {
+              const task = tasks.find(({ line }) => line === i + 1);
+              const content = task
+                ? text.split(/(\w+)/).map((part) => {
+                    if (part === "task") return <b>{part}</b>;
+                    if (part === task.input) return <em>{part}</em>;
+                    if (part === task.output) return <strong>{part}</strong>;
+                    return part;
+                  })
+                : text;
+              return (
+                <div
+                  class="source-row"
+                  data-active={
+                    i + 1 === tasks[initialTask].line ? "" : undefined
+                  }
+                >
+                  <span class="line" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <code>{content}</code>
+                </div>
+              );
+            })
+          }
+        </div>
+      </div>
+      <ReviewDiagram tasks={tasks} t={t} selected={initialTask} />
+      <div class="explanation" aria-live="polite" aria-atomic="true">
+        {
+          tasks.map(({ input, output }, i) => (
+            <dl data-explanation aria-hidden={i !== initialTask}>
+              <div>
+                <dt>
+                  {t("Receives", "接收")} <code>{input}</code>
+                </dt>
+                <dd>{messages[i]}</dd>
+              </div>
+              <div>
+                <dt>
+                  {t("Sends", "发送")} <code>{output}</code>
+                </dt>
+                <dd>{messages[i + 1]}</dd>
+              </div>
+            </dl>
+          ))
+        }
+      </div>
+    </div>
+    <div class="resource-links">
+      <a class="below-link" href={repo + "lang/spec.md"}
+        >{t("Language spec", "语言规范")} ↗</a
+      >
+    </div>
+  </div>
+</section>
+<section
+  class="below-section feature"
+  id="verification"
+  aria-labelledby="checks-title"
+>
+  <div class="container feature-layout">
+    <div class="below-heading">
+      <p class="below-eyebrow">{t("Workflow Checks", "工作流检查")}</p>
+      <h2 id="checks-title">
+        {t("See What Your Workflow Guarantees", "了解工作流能保证哪些规则")}
+      </h2>
+      <p>
+        {
+          t(
+            "OMAR checks which rules hold across every possible run of your workflow. Select a property to see the steps it covers.",
+            "OMAR 检查哪些规则在工作流的每一次可能运行中都成立。选择一条属性，查看它涉及的步骤。",
+          )
+        }
+      </p>
+    </div>
+    <div class="proof-panel">
+      <div class="editor-head">
+        <span class="panel-name">
+          <svg
+            aria-hidden="true"
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linejoin="round"
+            stroke-linecap="round"
+          >
+            <path d="M12 22c5-2.6 8-5.6 8-11V5l-8-3-8 3v6c0 5.4 3 8.4 8 11Z"
+            ></path>
+            <path d="m8.5 12 2.5 2.5 4.5-5"></path>
+          </svg>
+          ReviewFlow
+        </span>
+        <span>{t("Property", "属性")} <span data-property-number>01</span></span
+        >
+      </div>
+      <div
+        id="property-detail"
+        class="proof-graph"
+        aria-live="polite"
+        aria-atomic="true"
+      >
+        {
+          checks.map(({ diagram, description }, i) => (
+            <div
+              class="property-detail"
+              data-diagram={diagram}
+              role="img"
+              aria-label={description}
+              aria-hidden={i !== 0}
+            >
+              {diagram === "required" && (
+                <>
+                  <span class="proof-message">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z" />
+                      <path d="M7.5 8.5h9m-9 4H13" />
+                    </svg>
+                    {t("Feedback", "评审意见")}
+                    <small>{t("from reviewer", "来自审查智能体")}</small>
+                  </span>
+                  <span class="proof-route">
+                    <span class="route-marker">
+                      <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <rect x="5" y="10" width="14" height="11" rx="2" />
+                        <path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2" />
+                      </svg>
+                    </span>
+                    <span>{t("Required", "必需")}</span>
+                  </span>
+                  <span class="proof-task">
+                    {tasks[2].title}
+                    <small>{tasks[2].agent}</small>
+                  </span>
+                  <span class="proof-route" />
+                  <span class="proof-message">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6M8 12h8m-8 4h6" />
+                    </svg>
+                    {t("Final answer", "最终答复")}
+                  </span>
+                </>
+              )}
+              {diagram === "sender" && (
+                <>
+                  <span class="proof-task">{t("Reviewer", "审查智能体")}</span>
+                  <span class="proof-route allowed">
+                    <span>{t("Can send", "可发送")}</span>
+                  </span>
+                  <span class="proof-message">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <path d="M5 3h14a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2Z" />
+                      <path d="M7.5 8.5h9m-9 4H13" />
+                    </svg>
+                    {t("Feedback", "评审意见")}
+                  </span>
+                  <span class="proof-task muted">
+                    {t("Planner", "规划智能体")}
+                  </span>
+                  <span class="proof-route blocked">
+                    <span>{t("Cannot send", "不可发送")}</span>
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="9" />
+                      <path d="m6 6 12 12" />
+                    </svg>
+                  </span>
+                </>
+              )}
+              {diagram === "review-coverage" && (
+                <>
+                  <span class="proof-task">{tasks[0].title}</span>
+                  <span class="proof-route uncertain">
+                    <span class="route-marker">?</span>
+                  </span>
+                  <span class="proof-task">{tasks[1].title}</span>
+                </>
+              )}
+            </div>
+          ))
+        }
+      </div>
+      <div class="proof-results">
+        <h3>
+          {
+            t(
+              "Formal Verification Results for This Program",
+              "该程序的形式化验证结果",
+            )
+          }
+        </h3>
+        <ol>
+          {
+            checks.map(({ rule, verified }, i) => (
+              <li>
+                <button aria-pressed={i === 0} aria-controls="property-detail">
+                  <span class="property-number">0{i + 1}</span>
+                  <span>{rule}</span>
+                  <span class:list={["verdict", { unproved: !verified }]}>
+                    {verified
+                      ? t("Verified", "已验证")
+                      : t("Unproven", "未证明")}
+                  </span>
+                </button>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+<script>
+  const editor = document.querySelector<HTMLElement>(".program")!;
+  const source = editor.querySelector<HTMLElement>(".source-lines")!;
+  const lineNumber = editor.querySelector<HTMLElement>("[data-line-number]")!;
+  const nodes = editor.querySelectorAll<HTMLButtonElement>("[data-node]");
+  const notes = editor.querySelectorAll<HTMLElement>("[data-explanation]");
+  const ports = editor.querySelectorAll<HTMLElement>(".connector");
+
+  function selectTask(index: number) {
+    nodes.forEach((button, i) => {
+      const active = i === index;
+      button.setAttribute("aria-pressed", String(active));
+      notes[i].setAttribute("aria-hidden", String(!active));
+    });
+    ports.forEach((port, i) => {
+      if (i === index) port.dataset.flow = "in";
+      else if (i === index + 1) port.dataset.flow = "out";
+      else delete port.dataset.flow;
+    });
+    const number = nodes[index].dataset.line!;
+    lineNumber.textContent = number;
+    const line = source.children[Number(number) - 1] as HTMLElement;
+    source.querySelector("[data-active]")?.removeAttribute("data-active");
+    line.toggleAttribute("data-active", true);
+    source.scrollTop = line.offsetTop - line.offsetHeight;
+    source.scrollLeft = 0;
+  }
+
+  const panel = document.querySelector<HTMLElement>(".proof-panel")!;
+  const properties = panel.querySelectorAll<HTMLButtonElement>(
+    ".proof-results button",
+  );
+  const details = panel.querySelectorAll(".property-detail");
+  const propertyNumber = panel.querySelector<HTMLElement>(
+    "[data-property-number]",
+  )!;
+  function selectProperty(index: number) {
+    propertyNumber.textContent = String(index + 1).padStart(2, "0");
+    properties.forEach((button, i) => {
+      button.setAttribute("aria-pressed", String(i === index));
+      details[i].setAttribute("aria-hidden", String(i !== index));
+    });
+  }
+
+  function bind(
+    group: NodeListOf<HTMLButtonElement>,
+    select: (index: number) => void,
+  ) {
+    group.forEach((button, i) => {
+      button.addEventListener("click", () => select(i));
+      button.addEventListener("keydown", (event) => {
+        const back = event.key === "ArrowUp" || event.key === "ArrowLeft";
+        if (!back && event.key !== "ArrowRight" && event.key !== "ArrowDown")
+          return;
+        event.preventDefault();
+        const next = (i + (back ? -1 : 1) + group.length) % group.length;
+        group[next].focus({ preventScroll: true });
+        select(next);
+      });
+    });
+  }
+  bind(nodes, selectTask);
+  bind(properties, selectProperty);
+  selectTask(
+    Array.from(nodes).findIndex(
+      (button) => button.getAttribute("aria-pressed") === "true",
+    ),
+  );
+</script>

@@ -1,0 +1,232 @@
+---
+interface Props {
+  t: (en: string, cn: string) => string;
+}
+const { t } = Astro.props;
+const media = import.meta.env.BASE_URL + "landing/mission-control";
+const duration = 15;
+const cues = [
+  [
+    0,
+    t("Describe the task and roles.", "描述任务和需要的角色。"),
+    t("Build", "创建"),
+  ],
+  [
+    2.4,
+    t(
+      "OMAR proposes how the agents will work together.",
+      "OMAR 提出智能体的协作方案。",
+    ),
+  ],
+  [
+    5.36,
+    t("Follow the first agent as it works.", "实时查看第一个智能体的进度。"),
+    t("Run", "运行"),
+  ],
+  [
+    7.4,
+    t(
+      "OMAR passes the result to the next agent for review.",
+      "OMAR 将结果交给下一个智能体审查。",
+    ),
+  ],
+  [
+    10,
+    t(
+      "The trace shows which agent ran each step.",
+      "执行记录显示每一步由哪个智能体执行。",
+    ),
+    t("Inspect", "检查"),
+  ],
+  [
+    12.5,
+    t(
+      "Select a step to check its status and duration.",
+      "选择步骤，查看状态和耗时。",
+    ),
+  ],
+] as const;
+const chapters = cues.flatMap(([time, , label]) =>
+  label ? [{ time, label }] : [],
+);
+// Reuse the inline narration for native fullscreen players.
+const timestamp = (seconds: number) =>
+  new Date(seconds * 1000).toISOString().slice(11, 23);
+const vtt =
+  "WEBVTT\n\n" +
+  cues
+    .map(
+      ([time, caption], i) =>
+        timestamp(time) +
+        " --> " +
+        timestamp(cues[i + 1]?.[0] ?? duration) +
+        "\n" +
+        caption,
+    )
+    .join("\n\n") +
+  "\n";
+---
+
+<section id="workflows" class="below-section">
+  <div class="container">
+    <div class="below-heading">
+      <p class="below-eyebrow">Mission Control</p>
+      <h2>
+        {
+          t(
+            "Build, Run, and Inspect an Agent Team",
+            "创建、运行并检查智能体团队",
+          )
+        }
+      </h2>
+      <p>
+        {
+          t(
+            "Build a team in chat and follow the work as it moves between agents. Open the run trace to see who did what and how long each step took.",
+            "通过对话组建团队，实时查看任务在智能体之间的交接。打开执行记录，了解每一步由谁执行、耗时多久。",
+          )
+        }
+      </p>
+    </div>
+    <figure id="demo" class="walkthrough" data-duration={duration}>
+      <div
+        class="chapters"
+        role="group"
+        aria-label={t("Video chapters", "视频章节")}
+      >
+        {
+          chapters.map(({ time, label }, i) => (
+            <button data-chapter={time} aria-pressed={i === 0}>
+              <span>0{i + 1}</span>
+              {label}
+              <i />
+            </button>
+          ))
+        }
+      </div>
+      <div class="screen">
+        <video
+          muted
+          playsinline
+          controls
+          preload="none"
+          poster={media + ".jpg?v=c48f879-1"}
+          src={media + ".mp4?v=c48f879-2"}
+          aria-label={t(
+            "Building, running, and inspecting an agent team in Mission Control",
+            "在 Mission Control 中创建、运行并检查智能体团队",
+          )}
+          aria-describedby="video-transcript"
+        >
+          <track
+            kind="captions"
+            src={"data:text/vtt;charset=utf-8," + encodeURIComponent(vtt)}
+            srclang={t("en", "zh")}
+            label={t("English", "中文")}
+          />
+        </video>
+        <div class="demo-cue" aria-hidden="true">
+          {
+            cues.map(([time, caption], i) => (
+              <span data-cue={time} aria-hidden={i !== 0}>
+                {caption}
+              </span>
+            ))
+          }
+        </div>
+      </div>
+      <figcaption id="video-transcript" class="visually-hidden">
+        {cues.map(([, caption]) => caption).join(" ")}
+      </figcaption>
+    </figure>
+  </div>
+</section>
+<script>
+  const video = document.querySelector<HTMLVideoElement>(".walkthrough video")!;
+  const duration = Number(
+    video.closest<HTMLElement>("#demo")!.dataset.duration,
+  );
+  const buttons = [
+    ...document.querySelectorAll<HTMLButtonElement>("[data-chapter]"),
+  ];
+  const captions = document.querySelectorAll<HTMLElement>("[data-cue]");
+  function sync() {
+    const time = video.currentTime;
+    buttons.forEach((button, i) => {
+      const start = Number(button.dataset.chapter);
+      const end = Number(buttons[i + 1]?.dataset.chapter) || duration;
+      button.setAttribute(
+        "aria-pressed",
+        String(time >= start && (time < end || i === buttons.length - 1)),
+      );
+      button.style.setProperty(
+        "--progress",
+        String(Math.max(0, Math.min(1, (time - start) / (end - start)))),
+      );
+    });
+    captions.forEach((cue, i) => {
+      const active =
+        time >= Number(cue.dataset.cue) &&
+        time < Number(captions[i + 1]?.dataset.cue ?? Infinity);
+      cue.setAttribute("aria-hidden", String(!active));
+    });
+  }
+  const captionBar = document.querySelector<HTMLElement>(".demo-cue")!;
+  const track = video.textTracks[0];
+  if (track) {
+    let restoreOverlay = false;
+    const fullscreen = (active: boolean) => {
+      if (active && track.mode !== "showing") {
+        restoreOverlay = true;
+        track.mode = "showing";
+      } else if (!active && restoreOverlay) {
+        track.mode = "disabled";
+        restoreOverlay = false;
+      }
+    };
+    video.textTracks.addEventListener("change", () => {
+      captionBar.style.visibility = track.mode === "showing" ? "hidden" : "";
+    });
+    document.addEventListener("fullscreenchange", () =>
+      fullscreen(document.fullscreenElement === video),
+    );
+    video.addEventListener("webkitbeginfullscreen", () => fullscreen(true));
+    video.addEventListener("webkitendfullscreen", () => fullscreen(false));
+  }
+  let auto = true;
+  const play = () =>
+    video.play().catch(() => {
+      /* Native controls remain available. */
+    });
+  buttons.forEach((button) =>
+    button.addEventListener("click", () => {
+      auto = false;
+      video.currentTime = Number(button.dataset.chapter);
+      sync();
+      play();
+    }),
+  );
+  video.addEventListener("timeupdate", sync);
+  video.addEventListener("seeking", sync);
+  video.addEventListener("play", () => (auto = false));
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting && !video.paused) {
+        video.pause();
+        auto = true;
+      } else if (
+        auto &&
+        entry.intersectionRatio >= 0.9 &&
+        !motion.matches &&
+        !(navigator as Navigator & { connection?: { saveData?: boolean } })
+          .connection?.saveData
+      )
+        play();
+    },
+    { threshold: [0, 0.9] },
+  ).observe(video.closest(".screen")!);
+  motion.addEventListener("change", () => {
+    if (motion.matches) video.pause();
+  });
+</script>

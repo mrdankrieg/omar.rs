@@ -1,0 +1,100 @@
+---
+import MachineTopology from "./MachineTopology.astro";
+interface Props {
+  t: (en: string, cn: string) => string;
+  lang: "en" | "zh";
+}
+const { t, lang } = Astro.props;
+const steps = [
+  [
+    t("Programmable Data Flow", "可编程数据流"),
+    t("Define Where Results Go", "定义结果的去向"),
+    t(
+      "You decide which agents receive each result. OMAR follows the connections you define between outputs and inputs.",
+      "你决定由哪些智能体接收每一项结果。OMAR 按照你在输出和输入之间定义的连接来传递结果。",
+    ),
+  ],
+  [
+    t("Deterministic Scheduling", "确定性调度"),
+    t("Schedule Work in Logical Time", "按逻辑时间调度任务"),
+    t(
+      "OMAR uses a shared workflow clock to schedule events. Here, the timer ticks every 24 seconds and feedback returns after 250 milliseconds of logical time.",
+      "OMAR 使用工作流的共享时钟调度事件。在这个例子中，计时器每 24 秒触发一次，反馈在 250 毫秒后返回。两者都按逻辑时间计算。",
+    ),
+  ],
+  [
+    t("Multi-Backend Teams", "多后端团队"),
+    t("Choose the Right Agent for Each Task", "为每项任务选择合适的智能体"),
+    t(
+      "Use different agent backends in one workflow. Here, Codex handles research while Grok Build implements the change.",
+      "一个工作流可以使用多种智能体后端。在这个例子中，Codex 负责调研，Grok Build 负责实现改动。",
+    ),
+  ],
+];
+---
+
+<section id="coordination" aria-labelledby="coord-title">
+  <div class="guide-stage">
+    <div class="guide-heading container">
+      <div>
+        <p class="below-eyebrow">
+          {t("Predictable Execution", "可预测的执行顺序")}
+        </p>
+        <h2 id="coord-title">
+          {t("How OMAR Coordinates Agents", "OMAR 如何协调智能体")}
+        </h2>
+      </div>
+      <button data-expand class="below-link" aria-haspopup="dialog"
+        >{t("Full diagram", "完整流程图")} ↗</button
+      >
+      <a class="below-link" href="#demo">{t("Watch the demo", "观看演示")} ↓</a>
+    </div>
+    <div class="guide-slot">
+      <MachineTopology framed guided lang={lang} />
+    </div>
+    <div class="guide-caption container">
+      <div
+        class="stage-buttons"
+        role="group"
+        aria-label={t("Workflow steps", "工作流步骤")}
+      >
+        {
+          steps.map(([name], i) => (
+            <button aria-current={i === 0 ? "step" : undefined} data-step={i}>
+              <>
+                <i aria-hidden="true" />
+                <span>0{i + 1}</span>
+              </>
+              {name}
+            </button>
+          ))
+        }
+      </div>
+      {
+        steps.map(([, title, detail], i) => (
+          <div class="step-copy" hidden={i !== 0}>
+            <>
+              <h3>{title}</h3>
+              <p>{detail}</p>
+            </>
+          </div>
+        ))
+      }
+      <details class="guide-text">
+        <summary>{t("Read all three steps", "阅读全部三个步骤")}</summary>
+        <ol>
+          {
+            steps.map(([, title, detail]) => (
+              <li>
+                <strong>{title}</strong> {detail}
+              </li>
+            ))
+          }
+        </ol>
+      </details>
+    </div>
+  </div>
+</section>
+<script>
+  import "../lib/coordination-guide";
+</script>

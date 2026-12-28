@@ -1,0 +1,51 @@
+---
+interface Props {
+  tasks: {
+    agent: string;
+    title: string;
+    input: string;
+    output: string;
+    line: number;
+  }[];
+  t: (en: string, cn: string) => string;
+  selected: number;
+}
+const { tasks, t, selected } = Astro.props;
+---
+
+<div
+  class="flow-graph"
+  role="group"
+  aria-label={t("Select a task to jump to its code", "选择任务查看相应代码")}
+>
+  {
+    tasks.map(({ agent, title, input, line }, i) => (
+      <>
+        <span
+          aria-hidden="true"
+          class="connector"
+          data-flow={
+            i === selected ? "in" : i - 1 === selected ? "out" : undefined
+          }
+        >
+          <span>{input}</span>
+        </span>
+        <button
+          class="task-node"
+          data-node={i}
+          data-line={line}
+          aria-pressed={i === selected}
+          aria-controls="review-source"
+          aria-label={t(
+            `${title}, ${agent}, line ${line}`,
+            `${title}，${agent}，第 ${line} 行`,
+          )}
+        >
+          {title}
+          <small>{agent}</small>
+        </button>
+      </>
+    ))
+  }
+  <span class="connector" aria-hidden="true"><span>result</span></span>
+</div>
