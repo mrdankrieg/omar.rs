@@ -161,7 +161,7 @@ const connections = [
     from: "prompt:plan",
     to: "action:tasks",
     kind: "effect",
-    d: "M285 268H307Q315 268 315 276V322Q315 330 307 330H226",
+    d: "M285 268H307Q315 268 315 276V322Q315 330 307 330H222",
     windows: [
       [2400, 2600],
       [13600, 13800],
@@ -172,7 +172,7 @@ const connections = [
     from: "action:tasks",
     to: "prompt:dispatch",
     kind: "trigger",
-    d: "M204 330H133Q125 330 125 338V407Q125 415 133 415H156",
+    d: "M208 330H133Q125 330 125 338V407Q125 415 133 415H156",
     windows: [
       [2600, 2700],
       [13800, 13900],
@@ -304,7 +304,7 @@ const connections = [
     from: "prompt:gather",
     to: "action:ready",
     kind: "effect",
-    d: "M1145 270H1172Q1180 270 1180 278V312Q1180 320 1172 320H1073",
+    d: "M1145 270H1172Q1180 270 1180 278V312Q1180 320 1172 320H1069",
     windows: [
       [8600, 8700],
       [17950, 17975],
@@ -315,7 +315,7 @@ const connections = [
     from: "action:ready",
     to: "prompt:review",
     kind: "trigger",
-    d: "M1051 320H993Q985 320 985 328V367Q985 375 993 375H1016",
+    d: "M1055 320H993Q985 320 985 328V367Q985 375 993 375H1016",
     windows: [
       [8700, 8800],
       [17975, 18000],
@@ -350,7 +350,7 @@ const connections = [
     from: "prompt:review",
     to: "action:approved",
     kind: "effect",
-    d: "M1145 375H1172Q1180 375 1180 383V407Q1180 415 1172 415H1073",
+    d: "M1145 375H1172Q1180 375 1180 383V407Q1180 415 1172 415H1069",
     windows: [[19200, 19400]],
   },
   {
@@ -358,7 +358,7 @@ const connections = [
     from: "action:approved",
     to: "prompt:publish",
     kind: "trigger",
-    d: "M1051 415H993Q985 415 985 423V467Q985 475 993 475H1016",
+    d: "M1055 415H993Q985 415 985 423V467Q985 475 993 475H1016",
     windows: [[19400, 19600]],
   },
   {
@@ -524,7 +524,9 @@ const actions = [
           data-action={action.name}
           data-windows={JSON.stringify(action.windows)}
         >
-          <polygon points="0,-11 11,0 0,11 -11,0" />
+          {/* Mission Control's logical action. Edges meet the slopes at x = ±7. */}
+          <polygon points="-14,12 0,-12 14,12" />
+          <text y="8" text-anchor="middle" class="action-kind">L</text>
           <text y="26" text-anchor="middle" class="shape-label">
             {label(action.name)}
           </text>
@@ -711,6 +713,14 @@ const actions = [
     fill: #fff;
     stroke: #6b6173;
     stroke-width: 1.4;
+  }
+  .action polygon {
+    stroke-linejoin: round;
+  }
+  .action-kind {
+    fill: #241b2c;
+    font-size: 11px;
+    font-weight: 700;
   }
   .action[data-active] polygon,
   .timer[data-active] .timer-face {
